@@ -461,6 +461,10 @@ function drawPaused(ctx) {
 
 export function drawGame(ctx, g) {
   ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+  ctx.save();
+  if (g.hitFlash > 0) {
+    ctx.translate((Math.random() - 0.5) * 7 * g.hitFlash, (Math.random() - 0.5) * 7 * g.hitFlash);
+  }
   drawBackground(ctx, g);
   const wx = g.turkey.worldX;
   const toScreen = (worldX) => TURKEY_X + (worldX - wx);
@@ -499,6 +503,12 @@ export function drawGame(ctx, g) {
   if (g.state === 'hidden') {
     text(ctx, 'HIDDEN — the farmer is searching…', VIEW_W / 2, 130, 26, '#fff', 'center', 'bold');
   }
+  // red hit flash over the world (fades in ~0.33s); HUD stays clean above it
+  if (g.hitFlash > 0) {
+    ctx.fillStyle = `rgba(255,40,20,${(0.22 * g.hitFlash).toFixed(3)})`;
+    ctx.fillRect(-12, -12, VIEW_W + 24, VIEW_H + 24);
+  }
+  ctx.restore();
   drawHUD(ctx, g);
   if (g.state === 'title') drawTitle(ctx, g);
   else if (g.state === 'caught' || g.state === 'escaped') drawEnd(ctx, g);

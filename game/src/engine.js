@@ -32,6 +32,7 @@ export function createGame(seed) {
     hideout: null,
     boostT: 0,
     banner: null,
+    hitFlash: 0,
     events: [],
     popups: [],
     best: 0,
@@ -156,12 +157,14 @@ export function stepGame(g, input, dt) {
     g.banner = { text: STAGES[nextStage].name, t: 0 };
     pushEvent(g, 'stage', STAGES[nextStage].name);
   }
+  g.hitFlash = Math.max(0, g.hitFlash - dt * 3);
 
   // Collision + pickup callbacks the hazard module reports through.
   g.turkeyBox = turkeyBox(g.turkey);
   g.onHazardHit = (h) => {
     if (g.turkey.invulnT > 0) return;
     g.lives -= 1;
+    g.hitFlash = 1;
     stumble(g.turkey);
     farmerOnHit(g.farmer);
     pushPopup(g, 'OUCH!', 0);
